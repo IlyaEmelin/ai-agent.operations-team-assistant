@@ -12,15 +12,12 @@
 from __future__ import annotations
 
 import os
-import time
 from datetime import date, datetime, timedelta
 from typing import Any, Callable
-from urllib.parse import urlparse
 
-import requests
 from dotenv import load_dotenv
 
-from support import journal
+from agent.reliability import read_with_retry, write_with_check
 from support.data import MONTHS, STATUS_RU, get_order, search_regulations
 
 load_dotenv()
@@ -37,144 +34,6 @@ def _gateway_headers() -> dict[str, str]:
         dict[str, str]: Словарь HTTP-заголовков с ключом `X-Api-Key`.
     """
     return {"X-Api-Key": API_KEY}
-
-
-def _fallback_read_with_retry(
-    url: str,
-    params: dict[str, Any] | None = None,
-    headers: dict[str, str] | None = None,
-) -> Any:
-    """Выполняет GET-запрос с повторными попытками до подключения `agent.reliability`.
-
-    Делает до 3 попыток с таймаутом 5 секунд и паузами 0.5 с и 1.0 с между
-    попытками при ответах 429, 5xx или обрыве соединения. Каждая попытка
-    записывается через `journal.log_call`.
-
-    Args:
-        url: Полный URL ресурса для GET-запроса.
-        params: Query-параметры запроса.
-        headers: HTTP-заголовки запроса.
-
-    Returns:
-        Any: Разобранный JSON-ответ (или `0`/`1` для производственного календаря),
-            либо `None` после исчерпания попыток или при невосстановимой ошибке.
-    """
-    delay = 0.5
-    max_attempts = 3
-    path = urlparse(url).path or "/"
-    log_params: dict[str, Any] = dict(params or {})
-    if headers and "X-Api-Key" in headers:
-        log_params["api_key"] = headers["X-Api-Key"]
-
-    for attempt in range(1, max_attempts + 1):
-        started = time.perf_counter()
-        try:
-            resp = requests.get(url, params=params, headers=headers, timeout=5)
-            took = time.perf_counter() - started
-            journal.log_call("GET", path, log_params, resp.status_code, attempt, took)
-            if resp.status_code == 200:
-                try:
-                    return resp.json()
-                except ValueError:
-                    text = resp.text.strip()
-                    return int(text) if text in ("0", "1") else text
-            if (resp.status_code == 429 or resp.status_code >= 500) and attempt < max_attempts:
-                time.sleep(delay)
-                delay *= 2
-                continue
-            return None
-        except requests.RequestException:
-            took = time.perf_counter() - started
-            journal.log_call("GET", path, log_params, "no_response", attempt, took)
-            if attempt < max_attempts:
-                time.sleep(delay)
-                delay *= 2
-    return None
-
-
-def _fallback_write_with_check(
-    url: str,
-    payload: dict[str, Any],
-    request_id: str | None = None,
-    headers: dict[str, str] | None = None,
-) -> dict[str, Any] | None:
-    """Выполняет POST-запрос с контролем идемпотентности до подключения `agent.reliability`.
-
-    Без `request_id` выполняет строго одну попытку. При наличии `request_id`
-    передаёт его в теле запроса и делает до 3 попыток с паузами 0.5 с и 1.0 с
-    при ответах 429, 5xx или обрыве соединения.
-
-    Args:
-        url: Полный URL ресурса для POST-запроса.
-        payload: Тело запроса в виде словаря.
-        request_id: Ключ идемпотентности операции записи.
-        headers: HTTP-заголовки запроса.
-
-    Returns:
-        dict[str, Any] | None: Разобранный JSON-ответ шлюза при успехе или `None`
-            после исчерпания попыток.
-    """
-    delay = 0.5
-    path = urlparse(url).path or "/"
-    body: dict[str, Any] = dict(payload)
-    if request_id:
-        body["request_id"] = request_id
-
-    log_params: dict[str, Any] = dict(body)
-    if headers and "X-Api-Key" in headers:
-        log_params["api_key"] = headers["X-Api-Key"]
-
-    max_attempts = 3 if request_id else 1
-    for attempt in range(1, max_attempts + 1):
-        started = time.perf_counter()
-        try:
-            resp = requests.post(url, json=body, headers=headers, timeout=5)
-            took = time.perf_counter() - started
-            journal.log_call("POST", path, log_params, resp.status_code, attempt, took)
-            if resp.status_code == 200:
-                try:
-                    data = resp.json()
-                    return data if isinstance(data, dict) else {"result": data}
-                except ValueError:
-                    return None
-            if (resp.status_code == 429 or resp.status_code >= 500) and attempt < max_attempts:
-                time.sleep(delay)
-                delay *= 2
-                continue
-            return None
-        except requests.RequestException:
-            took = time.perf_counter() - started
-            journal.log_call("POST", path, log_params, "no_response", attempt, took)
-            if attempt < max_attempts:
-                time.sleep(delay)
-                delay *= 2
-    return None
-
-
-def _get_read_wrapper() -> Callable[..., Any]:
-    """Возвращает обёртку чтения `read_with_retry` из `agent.reliability` или fallback.
-
-    Returns:
-        Callable[..., Any]: Функция выполнения GET-запросов с повторными попытками.
-    """
-    try:
-        from agent.reliability import read_with_retry
-        return read_with_retry
-    except ImportError:
-        return _fallback_read_with_retry
-
-
-def _get_write_wrapper() -> Callable[..., dict[str, Any] | None]:
-    """Возвращает обёртку записи `write_with_check` из `agent.reliability` или fallback.
-
-    Returns:
-        Callable[..., dict[str, Any] | None]: Функция выполнения идемпотентных POST-запросов.
-    """
-    try:
-        from agent.reliability import write_with_check
-        return write_with_check
-    except ImportError:
-        return _fallback_write_with_check
 
 
 def _format_date_ru(target: date) -> str:
@@ -228,8 +87,7 @@ def get_payment_status(order_id: str) -> dict[str, Any]:
             либо словарь с ключом `error`, если шлюз недоступен после всех попыток.
     """
     clean_order_id = str(order_id).strip()
-    read_fn = _get_read_wrapper()
-    result = read_fn(
+    result = read_with_retry(
         f"{GATEWAY_URL}/payment_status",
         params={"order_id": clean_order_id},
         headers=_gateway_headers(),
@@ -279,7 +137,6 @@ def business_days_after(start_date: str, days: int) -> dict[str, Any]:
     if remaining < 1 or remaining > 30:
         return {"error": "число рабочих дней должно быть в диапазоне от 1 до 30"}
 
-    read_fn = _get_read_wrapper()
     calendar_available = True
     fallback_used = False
 
@@ -290,7 +147,7 @@ def business_days_after(start_date: str, days: int) -> dict[str, Any]:
 
         if calendar_available:
             ymd = current.strftime("%Y%m%d")
-            raw = read_fn(f"{CALENDAR_URL}/{ymd}", params=None, headers=None)
+            raw = read_with_retry(f"{CALENDAR_URL}/{ymd}", params=None, headers=None)
             day_flag = _parse_isdayoff_flag(raw)
             if day_flag is None:
                 calendar_available = False
@@ -340,9 +197,8 @@ def create_refund(order_id: str, amount: int) -> dict[str, Any]:
     clean_order_id = str(order_id).strip()
     int_amount = int(amount)
     request_id = f"refund-{clean_order_id}"
-    write_fn = _get_write_wrapper()
 
-    result = write_fn(
+    result = write_with_check(
         f"{GATEWAY_URL}/refund",
         payload={"order_id": clean_order_id, "amount": int_amount},
         request_id=request_id,

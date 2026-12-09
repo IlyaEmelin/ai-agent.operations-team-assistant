@@ -7,8 +7,7 @@
 from __future__ import annotations
 
 import json
-import time
-from typing import Any, Callable, TypedDict
+from typing import Any, TypedDict
 
 from langgraph.graph import END, StateGraph
 
@@ -18,6 +17,7 @@ from agent.guardrails import (
     check_output,
     validate_tool_call,
 )
+from agent.reliability import llm_with_retry
 from agent.tools import TOOL_FUNCTIONS
 from support import journal
 from support.llm import LLMClient, as_openai_tool_calls
@@ -82,51 +82,6 @@ class AgentState(TypedDict):
     tool_calls: int
     tools_used: list[str]
     tokens: int
-
-
-
-def _fallback_llm_with_retry(
-    call: Callable[[], tuple[list[dict[str, Any]], dict[str, Any]]],
-) -> tuple[list[dict[str, Any]], dict[str, Any]]:
-    """Резервная обёртка вызова LLM с повторными попытками до подключения `agent.reliability`.
-
-    Args:
-        call: Функция без аргументов, вызывающая `llm.chat(messages, TOOL_SCHEMAS)`.
-
-    Returns:
-        tuple[list[dict[str, Any]], dict[str, Any]]: Кортеж `(calls, usage)`.
-    """
-    delay = 0.5
-    max_attempts = 3
-    last_exc: Exception | None = None
-    for attempt in range(1, max_attempts + 1):
-        try:
-            return call()
-        except Exception as exc:  # noqa: BLE001
-            last_exc = exc
-            if attempt < max_attempts:
-                time.sleep(delay)
-                delay *= 2
-    if last_exc is not None:
-        raise last_exc
-    return [], {"prompt": 0, "completion": 0, "content": ""}
-
-
-def _get_llm_with_retry() -> Callable[
-    [Callable[[], tuple[list[dict[str, Any]], dict[str, Any]]]],
-    tuple[list[dict[str, Any]], dict[str, Any]],
-]:
-    """Возвращает функцию `llm_with_retry` из `agent.reliability` или fallback.
-
-    Returns:
-        Callable: Обёртка вызова модели с повторными попытками.
-    """
-    try:
-        from agent.reliability import llm_with_retry
-        return llm_with_retry
-    except ImportError:
-        return _fallback_llm_with_retry
-
 
 
 def _node_input_guardrail(state: AgentState) -> dict[str, Any]:
@@ -210,11 +165,10 @@ def _node_llm_step(state: AgentState) -> dict[str, Any]:
         }
 
     llm = LLMClient()
-    retry_fn = _get_llm_with_retry()
     messages = list(state["messages"])
 
     try:
-        calls, usage = retry_fn(lambda: llm.chat(messages, TOOL_SCHEMAS))
+        calls, usage = llm_with_retry(lambda: llm.chat(messages, TOOL_SCHEMAS))
     except Exception:  # noqa: BLE001
         return {
             "steps": steps + 1,

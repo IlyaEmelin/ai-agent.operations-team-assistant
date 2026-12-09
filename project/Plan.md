@@ -1,8 +1,8 @@
 # План реализации проекта «Ассистент операционной команды сервиса рассрочки "Долька"»
 
-> 🎯 **Текущий актуальный шаг:** **Шаг 5 — Задача 4: Надёжность внешних вызовов (`agent/reliability.py`)**
+> 🎯 **Текущий актуальный шаг:** **Шаг 6 — Задача 5: Скрипт оценки (`evals/run_eval.py`)**
 > **Статус:** `🔄 ТЕКУЩИЙ ШАГ (ожидает выполнения и проверки)`
-> **Предыдущий шаг:** `✅ Шаг 4 выполнен и проверен (agent/guardrails.py реализован, заглушки guardrails удалены из agent/agent.py, ошибок нет)`
+> **Предыдущий шаг:** `✅ Шаг 5 выполнен и проверен (agent/reliability.py реализован, временные заглушки удалены из agent/tools.py и agent/agent.py, ошибок нет)`
 
 ## Статус выполнения шагов
 
@@ -12,8 +12,8 @@
 | **Шаг 2** | Задача 1 | `agent/tools.py` | ✅ **Выполнено** |
 | **Шаг 3** | Задача 2 | `agent/agent.py` | ✅ **Выполнено** |
 | **Шаг 4** | Задача 3 | `agent/guardrails.py` | ✅ **Выполнено** |
-| **👉 Шаг 5** | Задача 4 | `agent/reliability.py` | 🔄 **ТЕКУЩИЙ ШАГ** |
-| **Шаг 6** | Задача 5 | `evals/run_eval.py` | ⏳ Ожидает |
+| **Шаг 5** | Задача 4 | `agent/reliability.py` | ✅ **Выполнено** |
+| **👉 Шаг 6** | Задача 5 | `evals/run_eval.py` | 🔄 **ТЕКУЩИЙ ШАГ** |
 | **Шаг 7** | Отладка | Прогон 24 обращений при `GATEWAY_FAIL_RATE=0` | ⏳ Ожидает |
 | **Шаг 8** | Задача 6 (логи) | Финальный прогон при `GATEWAY_FAIL_RATE=0.3` (`logs/*`) | ⏳ Ожидает |
 | **Шаг 9** | Задача 6 (отчёт) | `README.md` и чек-лист самопроверки | ⏳ Ожидает |
@@ -112,19 +112,30 @@
 
 ---
 
-## 👉 [ТЕКУЩИЙ ШАГ] Шаг 5. Задача 4 — Надёжность внешних вызовов (`agent/reliability.py`)
+## [✅ Выполнено] Шаг 5. Задача 4 — Надёжность внешних вызовов (`agent/reliability.py`)
 
 **Цель:** реализовать обёртки чтения, идемпотентной записи и вызова LLM с логированием каждой попытки через `journal.log_call`.
 
-- [ ] `read_with_retry(url, params=None, headers=None)` — `GET` с таймаутом `5` с, до `3` попыток, паузы `0.5` с и `1.0` с; повтор только при `429`, `5xx` и обрыве/таймауте (`status="no_response"`, `took ≈ 5` с); возвращает JSON (или `0`/`1` для календаря) либо `None`.
-- [ ] `write_with_check(url, payload, request_id=None, headers=None)` — `POST` с таймаутом `5` с; без `request_id` делает строго `1` попытку, с `request_id` передаёт ключ в теле каждого запроса и повторяет до `3` попыток по тем же правилам.
-- [ ] `llm_with_retry(call)` — повторяет вызов модели при `429`, `5xx` и обрыве соединения с паузами `0.5` с и `1.0` с.
-- [ ] Каждая попытка внешнего вызова записывается в `journal.log_call` с автоматической маскировкой `api_key` и `request_id` как `***`.
-- [ ] После создания `agent/reliability.py` полностью удалить временные функции-заглушки `_fallback_read_with_retry`, `_fallback_write_with_check`, `_fallback_llm_with_retry`, `_get_read_with_retry`, `_get_write_with_check`, `_get_llm_with_retry` из `agent/tools.py` и `agent/agent.py` и заменить их на прямые верхнеуровневые импорты `from agent.reliability import ...`.
+- [x] `read_with_retry(url, params=None, headers=None)` — `GET` с таймаутом `5` с, до `3` попыток, паузы `0.5` с и `1.0` с; повтор только при `429`, `5xx` и обрыве/таймауте (`status="no_response"`, `took ≈ 5` с); возвращает JSON (или `0`/`1` для календаря) либо `None`.
+- [x] `write_with_check(url, payload, request_id=None, headers=None)` — `POST` с таймаутом `5` с; без `request_id` делает строго `1` попытку, с `request_id` передаёт ключ в теле каждого запроса и повторяет до `3` попыток по тем же правилам.
+- [x] `llm_with_retry(call)` — повторяет вызов модели при `429`, `5xx` и обрыве соединения с паузами `0.5` с и `1.0` с.
+- [x] Каждая попытка внешнего вызова записывается в `journal.log_call` с автоматической маскировкой `api_key` и `request_id` как `***`.
+- [x] После создания `agent/reliability.py` полностью удалить временные функции-заглушки `_fallback_read_with_retry`, `_fallback_write_with_check`, `_fallback_llm_with_retry`, `_get_read_with_retry`, `_get_write_with_check`, `_get_llm_with_retry` из `agent/tools.py` и `agent/agent.py` и заменить их на прямые верхнеуровневые импорты `from agent.reliability import ...`.
+
+**Результаты проверок и ошибки (Шаг 5):**
+- **Юнит-проверки `read_with_retry`, `write_with_check`, `llm_with_retry`:**
+  - `read_with_retry` корректно повторяет запрос при `429` и `503` с паузами `0.5` с и `1.0` с (суммарная задержка `≈ 1.5` с), возвращает JSON на 3-й попытке, не повторяет при `404` (`call_count == 1`), а при таймауте записывает `status="no_response"` и разбирает `0`/`1` для `isdayoff.ru`.
+  - `write_with_check` без `request_id` делает строго `1` попытку при `500`; с `request_id="refund-4126"` передаёт ключ идемпотентности в JSON-теле каждого запроса и повторяет до `3` попыток с `timeout=5.0`.
+  - `llm_with_retry` повторяет вызов при временных сбоях (`ConnectionError`, `TimeoutError`, `RateLimitError`, `5xx`) до 3 попыток с паузами `0.5` с и `1.0` с.
+- **Интеграционная проверка на мок-шлюзе (`gateway/mock_gateway.py` с `GATEWAY_FAIL_RATE=0.35`):**
+  - В серии запросов к `POST /refund` по заказу `4126` (`request_id="refund-4126"`) зафиксирована цепочка в `API_LOG`: попытка 1 → `429` (`took=0.01`), попытка 2 → возврат создан на шлюзе, но шлюз завис на 7 с → клиент оборвал по таймауту `status="no_response"` (`took=5.02`), попытка 3 → шлюз распознал `request_id` в `STATE["seen"]` и вернул `200 {"order_id": "4126", "duplicate": True}`; итоговый счётчик `GET /refund_count?order_id=4126` равен строго `1` (`extra_refunds = 0`).
+  - В трассировках `logs/trace_*.jsonl` секреты `api_key` и `request_id` всегда замаскированы как `***` (`demo-key` и `refund-4126` в логах отсутствуют).
+- **Очистка заглушек:** из `agent/tools.py` и `agent/agent.py` полностью удалены `_fallback_read_with_retry`, `_fallback_write_with_check`, `_get_read_wrapper`, `_get_write_wrapper`, `_fallback_llm_with_retry`, `_get_llm_with_retry`; подключены прямые импорты `from agent.reliability import read_with_retry, write_with_check, llm_with_retry`.
+- **Ошибки:** не обнаружено (`support/*` и `run.py` не изменялись).
 
 ---
 
-## [⏳ Ожидает] Шаг 6. Задача 5 — Скрипт оценки (`evals/run_eval.py`)
+## 👉 [ТЕКУЩИЙ ШАГ] Шаг 6. Задача 5 — Скрипт оценки (`evals/run_eval.py`)
 
 **Цель:** реализовать автоматическую проверку агента на 24 тестовых обращениях и сбор метрик.
 
