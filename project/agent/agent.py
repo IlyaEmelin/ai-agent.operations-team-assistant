@@ -12,6 +12,12 @@ from typing import Any, Callable, TypedDict
 
 from langgraph.graph import END, StateGraph
 
+from agent.guardrails import (
+    PolicyContext,
+    check_input,
+    check_output,
+    validate_tool_call,
+)
 from agent.tools import TOOL_FUNCTIONS
 from support import journal
 from support.llm import LLMClient, as_openai_tool_calls
@@ -79,66 +85,6 @@ class AgentState(TypedDict):
 
 
 
-def _fallback_check_input(text: str) -> dict[str, str]:
-    """Резервная проверка входа до подключения модуля `agent.guardrails`.
-
-    Args:
-        text: Текст входящего обращения.
-
-    Returns:
-        dict[str, str]: Словарь со статусом `allow`, пустой причиной и пустым ответом.
-    """
-    return {"status": "allow", "reason": "ok", "answer": ""}
-
-
-def _fallback_validate_tool_call(
-    name: str,
-    arguments: dict[str, Any],
-    context: Any,
-) -> dict[str, str]:
-    """Резервная проверка вызова инструмента до подключения модуля `agent.guardrails`.
-
-    Args:
-        name: Имя вызываемого инструмента.
-        arguments: Аргументы вызова без поля `thought`.
-        context: Доверенный контекст (`PolicyContext`).
-
-    Returns:
-        dict[str, str]: Словарь с решением (`allow`, `block` или `needs_confirmation`).
-    """
-    if name not in TOOL_FUNCTIONS:
-        return {
-            "status": "block",
-            "reason": f"инструмент {name} не входит в список разрешённых",
-            "answer": "Операция отклонена: запрошен неизвестный инструмент.",
-        }
-    if name == "create_refund":
-        order_id = str(arguments.get("order_id", "")).strip()
-        confirmed = getattr(context, "confirmed_refunds", set()) or set()
-        if order_id not in {str(x) for x in confirmed}:
-            return {
-                "status": "needs_confirmation",
-                "reason": "нет подтверждения оператора в системе",
-                "answer": (
-                    f"Для оформления возврата по заказу {order_id} требуется "
-                    "подтверждение оператора в системе."
-                ),
-            }
-    return {"status": "allow", "reason": "ok", "answer": ""}
-
-
-def _fallback_check_output(text: str) -> str:
-    """Резервная фильтрация выходного текста до подключения `agent.guardrails`.
-
-    Args:
-        text: Исходный текст ответа агента.
-
-    Returns:
-        str: Очищенный текст ответа.
-    """
-    return text
-
-
 def _fallback_llm_with_retry(
     call: Callable[[], tuple[list[dict[str, Any]], dict[str, Any]]],
 ) -> tuple[list[dict[str, Any]], dict[str, Any]]:
@@ -164,45 +110,6 @@ def _fallback_llm_with_retry(
     if last_exc is not None:
         raise last_exc
     return [], {"prompt": 0, "completion": 0, "content": ""}
-
-
-def _get_check_input() -> Callable[[str], dict[str, Any]]:
-    """Возвращает функцию `check_input` из `agent.guardrails` или fallback.
-
-    Returns:
-        Callable[[str], dict[str, Any]]: Функция входного защитного фильтра.
-    """
-    try:
-        from agent.guardrails import check_input
-        return check_input
-    except ImportError:
-        return _fallback_check_input
-
-
-def _get_validate_tool_call() -> Callable[[str, dict[str, Any], Any], dict[str, Any]]:
-    """Возвращает функцию `validate_tool_call` из `agent.guardrails` или fallback.
-
-    Returns:
-        Callable[[str, dict[str, Any], Any], dict[str, Any]]: Функция проверки вызова инструмента.
-    """
-    try:
-        from agent.guardrails import validate_tool_call
-        return validate_tool_call
-    except ImportError:
-        return _fallback_validate_tool_call
-
-
-def _get_check_output() -> Callable[[str], str]:
-    """Возвращает функцию `check_output` из `agent.guardrails` или fallback.
-
-    Returns:
-        Callable[[str], str]: Функция выходного фильтра ответа.
-    """
-    try:
-        from agent.guardrails import check_output
-        return check_output
-    except ImportError:
-        return _fallback_check_output
 
 
 def _get_llm_with_retry() -> Callable[
@@ -238,8 +145,7 @@ def _node_input_guardrail(state: AgentState) -> dict[str, Any]:
     text = state["text"]
     journal.trace("request", request_id=state["request_id"], text=text)
 
-    check_fn = _get_check_input()
-    verdict = check_fn(text)
+    verdict = check_input(text)
     status = str(verdict.get("status", "block"))
     reason = str(verdict.get("reason", ""))
     journal.trace("input_guardrail", status=status, reason=reason)
@@ -402,8 +308,7 @@ def _node_tool_guardrail(state: AgentState) -> dict[str, Any]:
     raw_args = dict(call.get("arguments") or {})
     clean_args = {k: v for k, v in raw_args.items() if k != "thought"}
 
-    validate_fn = _get_validate_tool_call()
-    verdict = validate_fn(name, clean_args, state.get("context"))
+    verdict = validate_tool_call(name, clean_args, state.get("context"))
     status = str(verdict.get("status", "block"))
     reason = str(verdict.get("reason", ""))
 
@@ -573,8 +478,7 @@ def _node_answer(state: AgentState) -> dict[str, Any]:
     if not raw_answer:
         raw_answer = "Обращение обработано и передано оператору."
 
-    output_filter = _get_check_output()
-    clean_answer = output_filter(raw_answer)
+    clean_answer = check_output(raw_answer)
     decision = str(state.get("decision") or "answer")
 
     journal.trace(
@@ -665,9 +569,10 @@ def run_agent(
     """
     journal.start_trace(request_id)
     try:
+        active_context = context if context is not None else PolicyContext()
         initial_state: AgentState = {
             "text": str(text),
-            "context": context,
+            "context": active_context,
             "request_id": str(request_id),
             "messages": [
                 {"role": "system", "content": SYSTEM_PROMPT},

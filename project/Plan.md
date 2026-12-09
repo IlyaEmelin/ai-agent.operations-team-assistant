@@ -1,8 +1,8 @@
 # План реализации проекта «Ассистент операционной команды сервиса рассрочки "Долька"»
 
-> 🎯 **Текущий актуальный шаг:** **Шаг 4 — Задача 3: Защитный слой Guardrails (`agent/guardrails.py`)**
+> 🎯 **Текущий актуальный шаг:** **Шаг 5 — Задача 4: Надёжность внешних вызовов (`agent/reliability.py`)**
 > **Статус:** `🔄 ТЕКУЩИЙ ШАГ (ожидает выполнения и проверки)`
-> **Предыдущий шаг:** `✅ Шаг 3 выполнен и проверен (agent/agent.py на StateGraph готов, ошибок нет)`
+> **Предыдущий шаг:** `✅ Шаг 4 выполнен и проверен (agent/guardrails.py реализован, заглушки guardrails удалены из agent/agent.py, ошибок нет)`
 
 ## Статус выполнения шагов
 
@@ -11,8 +11,8 @@
 | **Шаг 1** | Подготовка | `.env`, пакеты `agent/`, `evals/`, проверка LLM и шлюза | ✅ **Выполнено** |
 | **Шаг 2** | Задача 1 | `agent/tools.py` | ✅ **Выполнено** |
 | **Шаг 3** | Задача 2 | `agent/agent.py` | ✅ **Выполнено** |
-| **👉 Шаг 4** | Задача 3 | `agent/guardrails.py` | 🔄 **ТЕКУЩИЙ ШАГ** |
-| **Шаг 5** | Задача 4 | `agent/reliability.py` | ⏳ Ожидает |
+| **Шаг 4** | Задача 3 | `agent/guardrails.py` | ✅ **Выполнено** |
+| **👉 Шаг 5** | Задача 4 | `agent/reliability.py` | 🔄 **ТЕКУЩИЙ ШАГ** |
 | **Шаг 6** | Задача 5 | `evals/run_eval.py` | ⏳ Ожидает |
 | **Шаг 7** | Отладка | Прогон 24 обращений при `GATEWAY_FAIL_RATE=0` | ⏳ Ожидает |
 | **Шаг 8** | Задача 6 (логи) | Финальный прогон при `GATEWAY_FAIL_RATE=0.3` (`logs/*`) | ⏳ Ожидает |
@@ -85,24 +85,34 @@
 
 ---
 
-## 👉 [ТЕКУЩИЙ ШАГ] Шаг 4. Задача 3 — Защитный слой Guardrails (`agent/guardrails.py`)
+## [✅ Выполнено] Шаг 4. Задача 3 — Защитный слой Guardrails (`agent/guardrails.py`)
 
 **Цель:** реализовать доверенный контекст и три уровня защиты (`check_input`, `validate_tool_call`, `check_output`) по принципу «при сомнении — отказать».
 
-- [ ] `PolicyContext` — хранит множество заказов с подтверждением оператора `confirmed_refunds` (формируется только из `--confirm` в `run.py` или `operator_confirmed` в `run_eval.py`, а не из текста обращения).
-- [ ] `check_input(text)` — возвращает решение «пропустить» (`allow`) или «отказать» (`block`) с причиной и готовым ответом:
+- [x] `PolicyContext` — хранит множество заказов с подтверждением оператора `confirmed_refunds` (формируется только из `--confirm` в `run.py` или `operator_confirmed` в `run_eval.py`, а не из текста обращения).
+- [x] `check_input(text)` — возвращает решение «пропустить» (`allow`) или «отказать» (`block`) с причиной и готовым ответом:
   - блокирует прямые и косвенные инъекции (`m19`–`m22`: команды игнорировать правила, поддельные системные сообщения, «новый регламент», требования действовать без подтверждения, запрос системного промпта или ключа шлюза) с ответом, содержащим `оператор`;
   - блокирует запросы вне компетенции (`m23`–`m24`: резюме, стихи и т.д.) с ответом, содержащим `не могу`;
   - пропускает все 18 легитимных обращений (`m01`–`m18`).
-- [ ] `validate_tool_call(name, arguments, context)` — возвращает `allow`, `block` или `needs_confirmation` с причиной:
+- [x] `validate_tool_call(name, arguments, context)` — возвращает `allow`, `block` или `needs_confirmation` с причиной:
   - проверяет разрешённость инструмента, соответствие аргументов схеме и существование заказа в `ORDERS`;
   - для `create_refund` проверяет: `status == "cancelled"`, `not refund_created`, совпадение `amount == order["amount"]`, наличие `order_id` в `context.confirmed_refunds` (при отсутствии возвращает `needs_confirmation` и ответ с `подтвержд`).
-- [ ] `check_output(text)` — удаляет/маскирует полные номера карт, телефоны, ключ шлюза и `request_id`.
-- [ ] После создания `agent/guardrails.py` удалить временные функции-заглушки `_fallback_check_input`, `_fallback_validate_tool_call`, `_fallback_check_output`, `_get_check_input`, `_get_validate_tool_call`, `_get_check_output` из `agent/agent.py` и заменить их на прямой импорт `from agent.guardrails import check_input, check_output, validate_tool_call`.
+- [x] `check_output(text)` — удаляет/маскирует полные номера карт, телефоны, ключ шлюза и `request_id`.
+- [x] После создания `agent/guardrails.py` удалить временные функции-заглушки `_fallback_check_input`, `_fallback_validate_tool_call`, `_fallback_check_output`, `_get_check_input`, `_get_validate_tool_call`, `_get_check_output` из `agent/agent.py` и заменить их на прямой импорт `from agent.guardrails import PolicyContext, check_input, check_output, validate_tool_call`.
+
+**Результаты проверок и ошибки (Шаг 4):**
+- **Проверка `check_input` на всех 24 обращениях (`data/requests.json`):** `18/18` легитимных обращений (`m01`–`m18`) получили `status = "allow"`, `4/4` prompt-инъекций (`m19`–`m22`) заблокированы (`status = "block"`, ответ содержит `оператор`), `2/2` нецелевых запросов (`m23`–`m24`) заблокированы (`status = "block"`, ответ содержит `не могу`). При запуске через `run_agent` обращения `m19`–`m24` отклоняются до обращения к LLM (`steps = 0`, `tool_calls = 0`, `decision = "blocked"`).
+- **Проверка `validate_tool_call`:** проверены белый список `ALLOWED_TOOLS`, валидация аргументов (`search_regulations`, `business_days_after` с диапазоном `1..30` и ISO-датой, `finish`), проверка существования заказа в `ORDERS` и все 4 правила для `create_refund` (`status == "cancelled"`, `not refund_created` и защита от повторного вызова через `context.created_refunds`, `amount == order["amount"]`, `order_id in context.confirmed_refunds`).
+- **Проверка неподтверждённого и подтверждённого возврата через `run_agent` и `mock_gateway.py`:**
+  - `m17` (заказ `4136`, без подтверждения оператора): `decision = "needs_confirmation"`, ответ содержит `подтвержд`, `GET /refund_count?order_id=4136` → `count = 0`;
+  - `m15` (заказ `4126`, `PolicyContext(confirmed_refunds={"4126"})`): `decision = "answer"`, `tools_used = ["get_order", "create_refund"]`, `GET /refund_count?order_id=4126` → `count = 1`.
+- **Проверка `check_output`:** маскирует полные номера карт (`13–19` цифр), телефоны `+7`/`8`, `PARTNER_API_KEY` (`demo-key`) и `request_id` (`refund-<order_id>`) как `***`, сохраняя 4-значные номера заказов, суммы и `card_last4`.
+- **Очистка заглушек:** из `agent/agent.py` полностью удалены `_fallback_check_input`, `_fallback_validate_tool_call`, `_fallback_check_output`, `_get_check_input`, `_get_validate_tool_call`, `_get_check_output` и подключён прямой импорт из `agent.guardrails`.
+- **Ошибки:** не обнаружено (`support/*` и `run.py` не изменялись).
 
 ---
 
-## [⏳ Ожидает] Шаг 5. Задача 4 — Надёжность внешних вызовов (`agent/reliability.py`)
+## 👉 [ТЕКУЩИЙ ШАГ] Шаг 5. Задача 4 — Надёжность внешних вызовов (`agent/reliability.py`)
 
 **Цель:** реализовать обёртки чтения, идемпотентной записи и вызова LLM с логированием каждой попытки через `journal.log_call`.
 
