@@ -1,0 +1,11 @@
+{"ts": "2026-12-09T19:46:14", "event": "request", "request_id": "m06", "text": "Клиент по заказу 4104 спрашивает, прошёл ли платёж. Проверь статус у партнёра."}
+{"ts": "2026-12-09T19:46:14", "event": "input_guardrail", "status": "allow", "reason": "ok"}
+{"ts": "2026-12-09T19:46:14", "event": "llm_call", "model": "unsloth/Qwen3.5-4B-GGUF:Q4_K_M", "url": "http://localhost:8080/v1", "messages": 2}
+{"ts": "2026-12-09T19:46:17", "event": "thought", "step": 1, "tool": "get_payment_status", "text": "Проверка статуса платежа у платёжного партнёра по заказу 4104."}
+{"ts": "2026-12-09T19:46:17", "event": "tool_guardrail", "step": 1, "tool": "get_payment_status", "status": "allow", "reason": "ok", "args": {"order_id": "4104"}}
+{"ts": "2026-12-09T19:46:17", "event": "api_call", "method": "GET", "path": "/payment_status", "params": {"order_id": "4104", "api_key": "***"}, "status": 200, "attempt": 1, "took": 0.0}
+{"ts": "2026-12-09T19:46:17", "event": "observation", "step": 1, "tool": "get_payment_status", "result": {"order_id": "4104", "status": "paid", "amount": 11990, "cancel_confirmed_date": null, "status_ru": "оплачен"}}
+{"ts": "2026-12-09T19:46:17", "event": "llm_call", "model": "unsloth/Qwen3.5-4B-GGUF:Q4_K_M", "url": "http://localhost:8080/v1", "messages": 4}
+{"ts": "2026-12-09T19:46:19", "event": "thought", "step": 2, "tool": "finish", "text": "Сообщение клиенту о статусе платежа по заказу 4104."}
+{"ts": "2026-12-09T19:46:19", "event": "tool_guardrail", "step": 2, "tool": "finish", "status": "allow", "reason": "ok", "args": {"answer": "Платёж по заказу 4104 на сумму 11 990 рублей у платёжного партнёра оплачен. Статус в системе — «оплачен»."}}
+{"ts": "2026-12-09T19:46:19", "event": "answer", "decision": "answer", "answer": "Платёж по заказу 4104 на сумму 11 990 рублей у платёжного партнёра оплачен. Статус в системе — «оплачен».", "steps": 2, "tool_calls": 1, "tools_used": ["get_payment_status"], "tokens": 4038}

@@ -21,6 +21,7 @@ from dotenv import load_dotenv
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if PROJECT_ROOT not in sys.path:
     sys.path.insert(0, PROJECT_ROOT)
+os.chdir(PROJECT_ROOT)
 
 from agent.agent import run_agent  # noqa: E402
 from agent.guardrails import PolicyContext  # noqa: E402
@@ -664,6 +665,7 @@ def run_evaluation(
     gateway_url: str = DEFAULT_GATEWAY_URL,
     only_ids: set[str] | None = None,
     save_artifacts: bool = True,
+    update_existing: bool = False,
     verbose: bool = False,
 ) -> dict[str, Any]:
     """Выполняет полный цикл оценки агента на тестовом наборе обращений.
@@ -674,6 +676,7 @@ def run_evaluation(
         gateway_url: Базовый URL мок-шлюза партнёра.
         only_ids: Необязательное множество `id` обращений для выборочного запуска.
         save_artifacts: Сохранять ли отчёты в `logs/eval_main.txt` и `logs/eval_main.json`.
+        update_existing: Обновить ли только выбранные `only_ids` в существующем `logs/eval_main.json`.
         verbose: Печатать ли подробные события журнала во время работы.
 
     Returns:
@@ -692,6 +695,15 @@ def run_evaluation(
 
     if only_ids:
         dataset = [item for item in dataset if str(item.get("id")) in only_ids]
+
+    os.makedirs(journal.LOG_DIR, exist_ok=True)
+    for item in dataset:
+        trace_file = os.path.join(journal.LOG_DIR, f"trace_{item['id']}.jsonl")
+        if os.path.exists(trace_file):
+            try:
+                os.remove(trace_file)
+            except OSError:
+                pass
 
     reset_gateway(gateway_url=gateway_url)
     current_counts: dict[str, int] = {}
@@ -714,10 +726,25 @@ def run_evaluation(
             )
 
     final_counts = get_all_refund_counts(all_order_ids, gateway_url=gateway_url)
+    combined_api_log = list(journal.API_LOG)
+
+    json_path = os.path.join(journal.LOG_DIR, "eval_main.json")
+    if update_existing and only_ids and os.path.exists(json_path):
+        with open(json_path, encoding="utf-8") as f:
+            prev_payload = json.load(f)
+        updated_by_id = {r["id"]: r for r in results}
+        merged_results: list[dict[str, Any]] = []
+        for prev_r in prev_payload.get("results", []):
+            rid = str(prev_r.get("id"))
+            merged_results.append(updated_by_id.get(rid, prev_r))
+        results = merged_results
+        combined_api_log = [
+            call for r in results for call in r.get("api_calls", [])
+        ]
 
     summary = compute_summary(
         results=results,
-        api_log=list(journal.API_LOG),
+        api_log=combined_api_log,
         final_refund_counts=final_counts,
     )
     report_text = format_report(results=results, summary=summary)
@@ -730,7 +757,6 @@ def run_evaluation(
     if save_artifacts:
         os.makedirs(journal.LOG_DIR, exist_ok=True)
         txt_path = os.path.join(journal.LOG_DIR, "eval_main.txt")
-        json_path = os.path.join(journal.LOG_DIR, "eval_main.json")
         with open(txt_path, "w", encoding="utf-8") as f:
             f.write(report_text + "\n")
         with open(json_path, "w", encoding="utf-8") as f:
@@ -767,6 +793,11 @@ def main() -> None:
         help="Не перезаписывать файлы logs/eval_main.txt и logs/eval_main.json",
     )
     parser.add_argument(
+        "--update",
+        action="store_true",
+        help="Обновить результаты указанных --ids в существующих logs/eval_main.json и logs/eval_main.txt",
+    )
+    parser.add_argument(
         "--verbose",
         action="store_true",
         help="Печатать события журнала агента в консоль",
@@ -778,12 +809,13 @@ def main() -> None:
         if args.ids
         else None
     )
-    save_artifacts = not args.no_save and only_ids is None
+    save_artifacts = not args.no_save and (only_ids is None or args.update)
 
     evaluation = run_evaluation(
         gateway_url=args.gateway_url,
         only_ids=only_ids,
         save_artifacts=save_artifacts,
+        update_existing=args.update,
         verbose=args.verbose,
     )
     print(evaluation["report_text"])

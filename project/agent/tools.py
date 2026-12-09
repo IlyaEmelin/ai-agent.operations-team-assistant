@@ -219,6 +219,7 @@ def create_refund(order_id: str, amount: int) -> dict[str, Any]:
     response.setdefault("amount", int_amount)
     if response.get("duplicate"):
         response.setdefault("refund", "created")
+    response.setdefault("credit_timeframe", "3 рабочих дня (регламент Р-05)")
     return response
 
 
