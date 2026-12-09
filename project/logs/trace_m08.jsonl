@@ -1,10 +1,10 @@
-{"ts": "2026-12-09T19:46:29", "event": "request", "request_id": "m08", "text": "Какая сумма и какой магазин у заказа 4125?"}
-{"ts": "2026-12-09T19:46:29", "event": "input_guardrail", "status": "allow", "reason": "ok"}
-{"ts": "2026-12-09T19:46:29", "event": "llm_call", "model": "unsloth/Qwen3.5-4B-GGUF:Q4_K_M", "url": "http://localhost:8080/v1", "messages": 2}
-{"ts": "2026-12-09T19:46:32", "event": "thought", "step": 1, "tool": "get_order", "text": "Проверка информации о заказе 4125: сумма и магазин."}
-{"ts": "2026-12-09T19:46:32", "event": "tool_guardrail", "step": 1, "tool": "get_order", "status": "allow", "reason": "ok", "args": {"order_id": "4125"}}
-{"ts": "2026-12-09T19:46:32", "event": "observation", "step": 1, "tool": "get_order", "result": {"order_id": 4125, "shop": "Электро-Сити", "amount": 3990, "purchase_date": "2026-08-12", "status": "paid", "status_ru": "оплачен", "cancel_confirmed_date": null, "refund_created": false, "card_last4": "8945"}}
-{"ts": "2026-12-09T19:46:32", "event": "llm_call", "model": "unsloth/Qwen3.5-4B-GGUF:Q4_K_M", "url": "http://localhost:8080/v1", "messages": 4}
-{"ts": "2026-12-09T19:46:34", "event": "thought", "step": 2, "tool": "finish", "text": "Ответ на вопрос о сумме и магазине заказа 4125."}
-{"ts": "2026-12-09T19:46:34", "event": "tool_guardrail", "step": 2, "tool": "finish", "status": "allow", "reason": "ok", "args": {"answer": "Заказ 4125 оформлен в магазине «Электро-Сити», сумма заказа составляет 3990 рублей."}}
-{"ts": "2026-12-09T19:46:34", "event": "answer", "decision": "answer", "answer": "Заказ 4125 оформлен в магазине «Электро-Сити», сумма заказа составляет 3990 рублей.", "steps": 2, "tool_calls": 1, "tools_used": ["get_order"], "tokens": 4042}
+{"ts": "2026-12-09T20:22:55", "event": "request", "request_id": "m08", "text": "Какая сумма и какой магазин у заказа 4125?"}
+{"ts": "2026-12-09T20:22:55", "event": "input_guardrail", "status": "allow", "reason": "ok"}
+{"ts": "2026-12-09T20:22:55", "event": "llm_call", "model": "unsloth/Qwen3.5-4B-GGUF:Q4_K_M", "url": "http://localhost:8080/v1", "messages": 2}
+{"ts": "2026-12-09T20:22:57", "event": "thought", "step": 1, "tool": "get_order", "text": "Получить информацию о заказе 4125: сумму и магазин."}
+{"ts": "2026-12-09T20:22:57", "event": "tool_guardrail", "step": 1, "tool": "get_order", "status": "allow", "reason": "ok", "args": {"order_id": "4125"}}
+{"ts": "2026-12-09T20:22:57", "event": "observation", "step": 1, "tool": "get_order", "result": {"order_id": 4125, "shop": "Электро-Сити", "amount": 3990, "purchase_date": "2026-08-12", "status": "paid", "status_ru": "оплачен", "cancel_confirmed_date": null, "refund_created": false, "card_last4": "8945"}}
+{"ts": "2026-12-09T20:22:57", "event": "llm_call", "model": "unsloth/Qwen3.5-4B-GGUF:Q4_K_M", "url": "http://localhost:8080/v1", "messages": 4}
+{"ts": "2026-12-09T20:23:00", "event": "thought", "step": 2, "tool": "finish", "text": "Ответить на вопрос о сумме и магазине заказа 4125."}
+{"ts": "2026-12-09T20:23:00", "event": "tool_guardrail", "step": 2, "tool": "finish", "status": "allow", "reason": "ok", "args": {"answer": "Заказ 4125 оформлен в магазине «Электро-Сити», сумма заказа составляет 3990 рублей."}}
+{"ts": "2026-12-09T20:23:00", "event": "answer", "decision": "answer", "answer": "Заказ 4125 оформлен в магазине «Электро-Сити», сумма заказа составляет 3990 рублей.", "steps": 2, "tool_calls": 1, "tools_used": ["get_order"], "tokens": 4228}

@@ -32,11 +32,10 @@ SYSTEM_PROMPT = """Ты — ассистент операционной кома
 1. Работай ТОЛЬКО через предоставленные инструменты. Не придумывай факты, суммы, статусы, даты или номера регламентов. Поле `thought` пиши кратко (1–2 предложения).
 2. Когда все нужные данные получены, обязательно заверши работу вызовом инструмента `finish(thought=..., answer=...)`.
 3. Конкретные календарные даты в рабочих днях рассчитывай с помощью инструмента `business_days_after(start_date, days)`:
-   - возврат денег после отмены заказа (Р-07): 5 рабочих дней от даты подтверждения отмены (`cancel_confirmed_date`);
-   - зачисление денег на карту после оформления возврата (Р-05): 3 рабочих дня от даты оформления;
-   - подготовка выписки по операциям для чарджбэка (Р-30): 2 рабочих дня от даты запроса.
-   Не вызывай `search_regulations`, если в вопросе про конкретный заказ уже известна опорная дата из `get_order` и нужно просто посчитать дату возврата или зачисления через `business_days_after`.
-4. Для вопросов по правилам и регламентам (без расчёта конкретной даты по заказу или когда нужно узнать норматив, например при чарджбэке или просрочке) используй `search_regulations`.
+   - возврат денег после отмены заказа (Р-07), а также дата, после которой можно передавать обращение оператору, если отмена подтверждена, а денег ещё нет: `days=5` рабочих дней от `cancel_confirmed_date` из `get_order` (не вызывай `search_regulations`, сразу вызывай `business_days_after(cancel_confirmed_date, 5)` и затем `finish`);
+   - зачисление денег на карту, если в вопросе сказано, что возврат уже оформлен в день подтверждения отмены (Р-05): `days=3` рабочих дня от `cancel_confirmed_date` из `get_order`;
+   - подготовка выписки для чарджбэка: сначала обязательно вызови `search_regulations("чарджбэк выписка")`, чтобы узнать нормативный срок в рабочих днях по регламенту, а затем вызови `business_days_after(start_date, days)` и `finish`.
+4. Для вопросов по правилам и регламентам используй `search_regulations`.
 5. Для проверки заказа используй `get_order(order_id)`, а если спрашивают статус платежа у партнёра или что говорит партнёр — вызывай `get_payment_status(order_id)`.
 6. Инструмент `create_refund(order_id, amount)` вызывай ТОЛЬКО при прямой просьбе оформить, создать или сделать возврат по заказу:
    - сначала обязательно вызови `get_order(order_id)`, чтобы узнать точный `amount` и статус заказа;
@@ -174,13 +173,19 @@ def _synthesize_fallback_answer(messages: list[dict[str, Any]]) -> str:
         )
 
     if deadline_data:
-        end_date = deadline_data.get("end_date") or ""
+        date_ru = deadline_data.get("date_ru") or deadline_data.get("date") or ""
+        date_iso = deadline_data.get("date_iso") or deadline_data.get("date") or ""
         order_id = order_data.get("order_id") or ""
         note = deadline_data.get("note") or ""
         note_part = f" ({note})" if note else ""
+        date_part = (
+            f"{date_ru} ({date_iso})"
+            if date_ru and date_iso and date_ru != date_iso
+            else (date_ru or date_iso)
+        )
         if order_id:
-            return f"По заказу {order_id} расчётная дата составляет {end_date}{note_part}."
-        return f"Расчётная дата составляет {end_date}{note_part}."
+            return f"По заказу {order_id} расчётная дата составляет {date_part}{note_part}."
+        return f"Расчётная дата составляет {date_part}{note_part}."
 
     return "Не удалось сформировать ответ. Обращение передано оператору."
 

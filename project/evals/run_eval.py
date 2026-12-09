@@ -741,6 +741,14 @@ def run_evaluation(
         combined_api_log = [
             call for r in results for call in r.get("api_calls", [])
         ]
+        prev_refunds_by_order = dict(
+            prev_payload.get("summary", {}).get("refunds_by_order", {})
+        )
+        for oid, cnt in prev_refunds_by_order.items():
+            if final_counts.get(oid, 0) == 0 and oid not in {
+                o for r in updated_by_id.values() for o in r.get("order_ids", [])
+            }:
+                final_counts[oid] = int(cnt)
 
     summary = compute_summary(
         results=results,
