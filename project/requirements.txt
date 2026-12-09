@@ -1,3 +1,4 @@
 openai>=1.0,<3
 requests>=2.31
 python-dotenv
+langgraph>=0.2
