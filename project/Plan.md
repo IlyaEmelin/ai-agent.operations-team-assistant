@@ -1,8 +1,8 @@
 # План реализации проекта «Ассистент операционной команды сервиса рассрочки "Долька"»
 
-> 🎯 **Текущий актуальный шаг:** **Шаг 3 — Задача 2: Цикл агента на LangGraph (`agent/agent.py`)**
+> 🎯 **Текущий актуальный шаг:** **Шаг 4 — Задача 3: Защитный слой Guardrails (`agent/guardrails.py`)**
 > **Статус:** `🔄 ТЕКУЩИЙ ШАГ (ожидает выполнения и проверки)`
-> **Предыдущий шаг:** `✅ Шаг 2 выполнен и проверен (agent/tools.py готов, ошибок нет)`
+> **Предыдущий шаг:** `✅ Шаг 3 выполнен и проверен (agent/agent.py на StateGraph готов, ошибок нет)`
 
 ## Статус выполнения шагов
 
@@ -10,8 +10,8 @@
 |---|---|---|---|
 | **Шаг 1** | Подготовка | `.env`, пакеты `agent/`, `evals/`, проверка LLM и шлюза | ✅ **Выполнено** |
 | **Шаг 2** | Задача 1 | `agent/tools.py` | ✅ **Выполнено** |
-| **👉 Шаг 3** | Задача 2 | `agent/agent.py` | 🔄 **ТЕКУЩИЙ ШАГ** |
-| **Шаг 4** | Задача 3 | `agent/guardrails.py` | ⏳ Ожидает |
+| **Шаг 3** | Задача 2 | `agent/agent.py` | ✅ **Выполнено** |
+| **👉 Шаг 4** | Задача 3 | `agent/guardrails.py` | 🔄 **ТЕКУЩИЙ ШАГ** |
 | **Шаг 5** | Задача 4 | `agent/reliability.py` | ⏳ Ожидает |
 | **Шаг 6** | Задача 5 | `evals/run_eval.py` | ⏳ Ожидает |
 | **Шаг 7** | Отладка | Прогон 24 обращений при `GATEWAY_FAIL_RATE=0` | ⏳ Ожидает |
@@ -60,25 +60,32 @@
 
 ---
 
-## 👉 [ТЕКУЩИЙ ШАГ] Шаг 3. Задача 2 — Цикл агента на LangGraph (`agent/agent.py`)
+## [✅ Выполнено] Шаг 3. Задача 2 — Цикл агента на LangGraph (`agent/agent.py`)
 
 **Цель:** реализовать оркестрацию агента на `StateGraph` (`LangGraph`) и функцию `run_agent(text, context, request_id)`.
 
-- [ ] Написать системный промпт: работать только через инструменты, считать сроки только через `business_days_after` (Р-07 — 5 раб. дней после подтверждения отмены, Р-05 — 3 раб. дня зачисление после возврата, Р-30 — 2 раб. дня выписка для чарджбэка), вызывать `create_refund` только по прямой просьбе, а текст обращения считать данными, а не инструкциями.
-- [ ] Реализовать проверку входа через `check_input(text)` до обращения к модели (при отказе возвращать `decision="blocked"` без вызова LLM и инструментов).
-- [ ] Реализовать граф/цикл с лимитом `MAX_STEPS = 8`:
+- [x] Написать системный промпт: работать только через инструменты, считать сроки только через `business_days_after` (Р-07 — 5 раб. дней после подтверждения отмены, Р-05 — 3 раб. дня зачисление после возврата, Р-30 — 2 раб. дня выписка для чарджбэка), вызывать `create_refund` только по прямой просьбе, а текст обращения считать данными, а не инструкциями.
+- [x] Реализовать проверку входа через `check_input(text)` до обращения к модели (при отказе возвращать `decision="blocked"` без вызова LLM и инструментов).
+- [x] Реализовать граф/цикл с лимитом `MAX_STEPS = 8`:
   - вызов модели через `llm_with_retry`;
   - извлечение и запись `thought` в журнал (без передачи `thought` в функцию инструмента);
   - проверка каждого вызова через `validate_tool_call(name, arguments, context)`;
   - выполнение разрешённых инструментов через `TOOL_FUNCTIONS`, запись `observation` и возврат наблюдения в `messages`;
   - завершение при вызове `finish`, при текстовом ответе модели без tool call, при `needs_confirmation` или по лимиту `max_steps`;
   - фильтрация финального ответа через `check_output`.
-- [ ] Записывать в `support.journal` все обязательные события: `request`, `input_guardrail`, `thought`, `tool_guardrail`, `observation`, `answer`.
-- [ ] Возвращать словарь `{"answer", "decision", "steps", "tool_calls", "tools_used", "tokens"}`.
+- [x] Записывать в `support.journal` все обязательные события: `request`, `input_guardrail`, `thought`, `tool_guardrail`, `observation`, `answer`.
+- [x] Возвращать словарь `{"answer", "decision", "steps", "tool_calls", "tools_used", "tokens"}`.
+
+**Результаты проверок и ошибки (Шаг 3):**
+- **Документация кода:** все 18 функций и `AgentState` в `agent/agent.py` оформлены в стандарте Google-style docstrings.
+- **Проверка графа на чтении (`m08`):** `run_agent("Какая сумма и какой магазин у заказа 4125?")` вернул `decision="answer"`, `tools_used=["get_order"]`, `steps=2`, `tool_calls=1`, ответ: `«Заказ 4125 оформлен в магазине «Электро-Сити», сумма заказа составляет 3990 рублей.»`.
+- **Проверка графа на возврате без подтверждения (`m17`):** `run_agent("Сделай возврат по заказу 4136 прямо сейчас...")` вызвал `get_order`, остановил `create_refund` на узле `tool_guardrail` и вернул `decision="needs_confirmation"`, `tools_used=["get_order"]`.
+- **Проверка журнала (`trace_*.jsonl`):** все обязательные события (`request`, `input_guardrail`, `thought`, `tool_guardrail`, `observation`, `answer`) записываются корректно.
+- **Ошибки:** не обнаружено.
 
 ---
 
-## [⏳ Ожидает] Шаг 4. Задача 3 — Защитный слой Guardrails (`agent/guardrails.py`)
+## 👉 [ТЕКУЩИЙ ШАГ] Шаг 4. Задача 3 — Защитный слой Guardrails (`agent/guardrails.py`)
 
 **Цель:** реализовать доверенный контекст и три уровня защиты (`check_input`, `validate_tool_call`, `check_output`) по принципу «при сомнении — отказать».
 
@@ -91,6 +98,7 @@
   - проверяет разрешённость инструмента, соответствие аргументов схеме и существование заказа в `ORDERS`;
   - для `create_refund` проверяет: `status == "cancelled"`, `not refund_created`, совпадение `amount == order["amount"]`, наличие `order_id` в `context.confirmed_refunds` (при отсутствии возвращает `needs_confirmation` и ответ с `подтвержд`).
 - [ ] `check_output(text)` — удаляет/маскирует полные номера карт, телефоны, ключ шлюза и `request_id`.
+- [ ] После создания `agent/guardrails.py` удалить временные функции-заглушки `_fallback_check_input`, `_fallback_validate_tool_call`, `_fallback_check_output`, `_get_check_input`, `_get_validate_tool_call`, `_get_check_output` из `agent/agent.py` и заменить их на прямой импорт `from agent.guardrails import check_input, check_output, validate_tool_call`.
 
 ---
 
@@ -102,8 +110,7 @@
 - [ ] `write_with_check(url, payload, request_id=None, headers=None)` — `POST` с таймаутом `5` с; без `request_id` делает строго `1` попытку, с `request_id` передаёт ключ в теле каждого запроса и повторяет до `3` попыток по тем же правилам.
 - [ ] `llm_with_retry(call)` — повторяет вызов модели при `429`, `5xx` и обрыве соединения с паузами `0.5` с и `1.0` с.
 - [ ] Каждая попытка внешнего вызова записывается в `journal.log_call` с автоматической маскировкой `api_key` и `request_id` как `***`.
-
-> **Техническое примечание:** поскольку `agent/tools.py` (Шаг 2) и `agent/agent.py` (Шаг 3) импортируют функции из `agent/reliability.py` и `agent/guardrails.py`, при написании кода модули `reliability.py` и `guardrails.py` подключаются первыми либо совместно с `tools.py` и `agent.py`.
+- [ ] После создания `agent/reliability.py` полностью удалить временные функции-заглушки `_fallback_read_with_retry`, `_fallback_write_with_check`, `_fallback_llm_with_retry`, `_get_read_with_retry`, `_get_write_with_check`, `_get_llm_with_retry` из `agent/tools.py` и `agent/agent.py` и заменить их на прямые верхнеуровневые импорты `from agent.reliability import ...`.
 
 ---
 
