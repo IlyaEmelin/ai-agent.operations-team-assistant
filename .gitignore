@@ -4,5 +4,4 @@ __pycache__/
 *.pyc
 .env
 temp/
-../temp/
-../.idea/
+.idea/
