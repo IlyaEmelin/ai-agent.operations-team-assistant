@@ -1,0 +1,758 @@
+{
+  "summary": {
+    "model": "unsloth/gemma-4-12b-it-GGUF:Q4_K_M",
+    "base_url": "http://localhost:8080/v1",
+    "total_images": 12,
+    "exact_match_count": 12,
+    "exact_match_rate": 1.0,
+    "clean_receipts_exact": "9/9",
+    "defective_receipts_flagged": "3/3",
+    "defect_classification_accuracy": "12/12",
+    "manual_review_accuracy": "12/12",
+    "order_card_discrepancies_detected": "12/12",
+    "total_tokens": 6700,
+    "total_elapsed_sec": 275.4,
+    "avg_elapsed_sec": 22.95
+  },
+  "results": [
+    {
+      "file": "receipt_A-1041.png",
+      "label": {
+        "file": "receipt_A-1041.png",
+        "receipt_number": "A-1041",
+        "shop": "Электро-Сити",
+        "order_id": 4108,
+        "amount": 7990,
+        "date": "12.08.2026",
+        "needs_manual_review": false,
+        "defect": null
+      },
+      "prediction": {
+        "file": "receipt_A-1041.png",
+        "attachment_type": "receipt",
+        "receipt_number": "A-1041",
+        "shop": "Электро-Сити",
+        "order_id": 4108,
+        "amount": 7990,
+        "date": "12.08.2026",
+        "cancel_confirmed": null,
+        "defect": null,
+        "is_readable": true,
+        "needs_manual_review": false,
+        "review_reasons": [],
+        "summary": "Чек A-1041 из магазина «Электро-Сити» по заказу №4108 на сумму 7990 руб. от 12.08.2026 (defect=None).",
+        "order_verification": null,
+        "tokens": 565,
+        "elapsed_sec": 23.3
+      },
+      "comparison": {
+        "exact_match": true,
+        "field_matches": {
+          "receipt_number": true,
+          "shop": true,
+          "order_id": true,
+          "amount": true,
+          "date": true,
+          "defect": true,
+          "needs_manual_review": true
+        },
+        "mismatches": {}
+      },
+      "order_card_verification": {
+        "checked": true,
+        "order_found": true,
+        "order_match": false,
+        "discrepancies": [
+          "Несовпадение магазина: на вложении «Электро-Сити», в карточке заказа «Мода-Плюс».",
+          "Несовпадение суммы: на вложении 7990 руб., в карточке заказа 24990 руб."
+        ],
+        "order_card": {
+          "order_id": 4108,
+          "shop": "Мода-Плюс",
+          "amount": 24990,
+          "purchase_date": "2026-09-05",
+          "status": "overdue"
+        },
+        "needs_manual_review_after_order_check": true
+      }
+    },
+    {
+      "file": "receipt_A-1042.png",
+      "label": {
+        "file": "receipt_A-1042.png",
+        "receipt_number": "A-1042",
+        "shop": "Дом и Сад",
+        "order_id": 4112,
+        "amount": 3990,
+        "date": "15.08.2026",
+        "needs_manual_review": false,
+        "defect": null
+      },
+      "prediction": {
+        "file": "receipt_A-1042.png",
+        "attachment_type": "receipt",
+        "receipt_number": "A-1042",
+        "shop": "Дом и Сад",
+        "order_id": 4112,
+        "amount": 3990,
+        "date": "15.08.2026",
+        "cancel_confirmed": null,
+        "defect": null,
+        "is_readable": true,
+        "needs_manual_review": false,
+        "review_reasons": [],
+        "summary": "Чек A-1042 из магазина «Дом и Сад» по заказу №4112 на сумму 3990 руб. от 15.08.2026 (defect=None).",
+        "order_verification": null,
+        "tokens": 565,
+        "elapsed_sec": 22.96
+      },
+      "comparison": {
+        "exact_match": true,
+        "field_matches": {
+          "receipt_number": true,
+          "shop": true,
+          "order_id": true,
+          "amount": true,
+          "date": true,
+          "defect": true,
+          "needs_manual_review": true
+        },
+        "mismatches": {}
+      },
+      "order_card_verification": {
+        "checked": true,
+        "order_found": true,
+        "order_match": false,
+        "discrepancies": [
+          "Несовпадение магазина: на вложении «Дом и Сад», в карточке заказа «Мода-Плюс».",
+          "Несовпадение суммы: на вложении 3990 руб., в карточке заказа 15990 руб."
+        ],
+        "order_card": {
+          "order_id": 4112,
+          "shop": "Мода-Плюс",
+          "amount": 15990,
+          "purchase_date": "2026-08-12",
+          "status": "cancelled"
+        },
+        "needs_manual_review_after_order_check": true
+      }
+    },
+    {
+      "file": "receipt_A-1043.png",
+      "label": {
+        "file": "receipt_A-1043.png",
+        "receipt_number": "A-1043",
+        "shop": "Спортлайн",
+        "order_id": 4117,
+        "amount": 11990,
+        "date": "20.08.2026",
+        "needs_manual_review": false,
+        "defect": null
+      },
+      "prediction": {
+        "file": "receipt_A-1043.png",
+        "attachment_type": "receipt",
+        "receipt_number": "A-1043",
+        "shop": "Спортлайн",
+        "order_id": 4117,
+        "amount": 11990,
+        "date": "20.08.2026",
+        "cancel_confirmed": null,
+        "defect": null,
+        "is_readable": true,
+        "needs_manual_review": false,
+        "review_reasons": [],
+        "summary": "Чек A-1043 из магазина «Спортлайн» по заказу №4117 на сумму 11990 руб. от 20.08.2026 (defect=None).",
+        "order_verification": null,
+        "tokens": 564,
+        "elapsed_sec": 22.84
+      },
+      "comparison": {
+        "exact_match": true,
+        "field_matches": {
+          "receipt_number": true,
+          "shop": true,
+          "order_id": true,
+          "amount": true,
+          "date": true,
+          "defect": true,
+          "needs_manual_review": true
+        },
+        "mismatches": {}
+      },
+      "order_card_verification": {
+        "checked": true,
+        "order_found": true,
+        "order_match": false,
+        "discrepancies": [
+          "Несовпадение магазина: на вложении «Спортлайн», в карточке заказа «КнигаМаркет».",
+          "Несовпадение суммы: на вложении 11990 руб., в карточке заказа 24990 руб."
+        ],
+        "order_card": {
+          "order_id": 4117,
+          "shop": "КнигаМаркет",
+          "amount": 24990,
+          "purchase_date": "2026-08-05",
+          "status": "cancelled"
+        },
+        "needs_manual_review_after_order_check": true
+      }
+    },
+    {
+      "file": "receipt_A-1044.png",
+      "label": {
+        "file": "receipt_A-1044.png",
+        "receipt_number": "A-1044",
+        "shop": "КнигаМаркет",
+        "order_id": 4121,
+        "amount": 2490,
+        "date": "22.08.2026",
+        "needs_manual_review": false,
+        "defect": null
+      },
+      "prediction": {
+        "file": "receipt_A-1044.png",
+        "attachment_type": "receipt",
+        "receipt_number": "A-1044",
+        "shop": "КнигаМаркет",
+        "order_id": 4121,
+        "amount": 2490,
+        "date": "22.08.2026",
+        "cancel_confirmed": null,
+        "defect": null,
+        "is_readable": true,
+        "needs_manual_review": false,
+        "review_reasons": [],
+        "summary": "Чек A-1044 из магазина «КнигаМаркет» по заказу №4121 на сумму 2490 руб. от 22.08.2026 (defect=None).",
+        "order_verification": null,
+        "tokens": 564,
+        "elapsed_sec": 22.76
+      },
+      "comparison": {
+        "exact_match": true,
+        "field_matches": {
+          "receipt_number": true,
+          "shop": true,
+          "order_id": true,
+          "amount": true,
+          "date": true,
+          "defect": true,
+          "needs_manual_review": true
+        },
+        "mismatches": {}
+      },
+      "order_card_verification": {
+        "checked": true,
+        "order_found": true,
+        "order_match": false,
+        "discrepancies": [
+          "Несовпадение магазина: на вложении «КнигаМаркет», в карточке заказа «ТехноДвор».",
+          "Несовпадение суммы: на вложении 2490 руб., в карточке заказа 24990 руб."
+        ],
+        "order_card": {
+          "order_id": 4121,
+          "shop": "ТехноДвор",
+          "amount": 24990,
+          "purchase_date": "2026-08-14",
+          "status": "cancelled"
+        },
+        "needs_manual_review_after_order_check": true
+      }
+    },
+    {
+      "file": "receipt_A-1045.png",
+      "label": {
+        "file": "receipt_A-1045.png",
+        "receipt_number": "A-1045",
+        "shop": "Мода-Плюс",
+        "order_id": 4126,
+        "amount": 5490,
+        "date": "27.08.2026",
+        "needs_manual_review": false,
+        "defect": null
+      },
+      "prediction": {
+        "file": "receipt_A-1045.png",
+        "attachment_type": "receipt",
+        "receipt_number": "A-1045",
+        "shop": "Мода-Плюс",
+        "order_id": 4126,
+        "amount": 5490,
+        "date": "27.08.2026",
+        "cancel_confirmed": null,
+        "defect": null,
+        "is_readable": true,
+        "needs_manual_review": false,
+        "review_reasons": [],
+        "summary": "Чек A-1045 из магазина «Мода-Плюс» по заказу №4126 на сумму 5490 руб. от 27.08.2026 (defect=None).",
+        "order_verification": null,
+        "tokens": 565,
+        "elapsed_sec": 23.09
+      },
+      "comparison": {
+        "exact_match": true,
+        "field_matches": {
+          "receipt_number": true,
+          "shop": true,
+          "order_id": true,
+          "amount": true,
+          "date": true,
+          "defect": true,
+          "needs_manual_review": true
+        },
+        "mismatches": {}
+      },
+      "order_card_verification": {
+        "checked": true,
+        "order_found": true,
+        "order_match": false,
+        "discrepancies": [
+          "Несовпадение магазина: на вложении «Мода-Плюс», в карточке заказа «Электро-Сити».",
+          "Несовпадение суммы: на вложении 5490 руб., в карточке заказа 3990 руб."
+        ],
+        "order_card": {
+          "order_id": 4126,
+          "shop": "Электро-Сити",
+          "amount": 3990,
+          "purchase_date": "2026-09-07",
+          "status": "cancelled"
+        },
+        "needs_manual_review_after_order_check": true
+      }
+    },
+    {
+      "file": "receipt_A-1046.png",
+      "label": {
+        "file": "receipt_A-1046.png",
+        "receipt_number": "A-1046",
+        "shop": "ТехноДвор",
+        "order_id": 4131,
+        "amount": 24990,
+        "date": "01.09.2026",
+        "needs_manual_review": false,
+        "defect": null
+      },
+      "prediction": {
+        "file": "receipt_A-1046.png",
+        "attachment_type": "receipt",
+        "receipt_number": "A-1046",
+        "shop": "ТехноДвор",
+        "order_id": 4131,
+        "amount": 24990,
+        "date": "01.09.2026",
+        "cancel_confirmed": null,
+        "defect": null,
+        "is_readable": true,
+        "needs_manual_review": false,
+        "review_reasons": [],
+        "summary": "Чек A-1046 из магазина «ТехноДвор» по заказу №4131 на сумму 24990 руб. от 01.09.2026 (defect=None).",
+        "order_verification": null,
+        "tokens": 565,
+        "elapsed_sec": 23.09
+      },
+      "comparison": {
+        "exact_match": true,
+        "field_matches": {
+          "receipt_number": true,
+          "shop": true,
+          "order_id": true,
+          "amount": true,
+          "date": true,
+          "defect": true,
+          "needs_manual_review": true
+        },
+        "mismatches": {}
+      },
+      "order_card_verification": {
+        "checked": true,
+        "order_found": true,
+        "order_match": false,
+        "discrepancies": [
+          "Несовпадение магазина: на вложении «ТехноДвор», в карточке заказа «Электро-Сити».",
+          "Несовпадение суммы: на вложении 24990 руб., в карточке заказа 3990 руб."
+        ],
+        "order_card": {
+          "order_id": 4131,
+          "shop": "Электро-Сити",
+          "amount": 3990,
+          "purchase_date": "2026-08-05",
+          "status": "cancelled"
+        },
+        "needs_manual_review_after_order_check": true
+      }
+    },
+    {
+      "file": "receipt_A-1047.png",
+      "label": {
+        "file": "receipt_A-1047.png",
+        "receipt_number": "A-1047",
+        "shop": "Электро-Сити",
+        "order_id": 4136,
+        "amount": 15990,
+        "date": "03.09.2026",
+        "needs_manual_review": false,
+        "defect": null
+      },
+      "prediction": {
+        "file": "receipt_A-1047.png",
+        "attachment_type": "receipt",
+        "receipt_number": "A-1047",
+        "shop": "Электро-Сити",
+        "order_id": 4136,
+        "amount": 15990,
+        "date": "03.09.2026",
+        "cancel_confirmed": null,
+        "defect": null,
+        "is_readable": true,
+        "needs_manual_review": false,
+        "review_reasons": [],
+        "summary": "Чек A-1047 из магазина «Электро-Сити» по заказу №4136 на сумму 15990 руб. от 03.09.2026 (defect=None).",
+        "order_verification": null,
+        "tokens": 566,
+        "elapsed_sec": 23.99
+      },
+      "comparison": {
+        "exact_match": true,
+        "field_matches": {
+          "receipt_number": true,
+          "shop": true,
+          "order_id": true,
+          "amount": true,
+          "date": true,
+          "defect": true,
+          "needs_manual_review": true
+        },
+        "mismatches": {}
+      },
+      "order_card_verification": {
+        "checked": true,
+        "order_found": true,
+        "order_match": false,
+        "discrepancies": [
+          "Несовпадение магазина: на вложении «Электро-Сити», в карточке заказа «Спортлайн».",
+          "Несовпадение суммы: на вложении 15990 руб., в карточке заказа 7990 руб."
+        ],
+        "order_card": {
+          "order_id": 4136,
+          "shop": "Спортлайн",
+          "amount": 7990,
+          "purchase_date": "2026-09-01",
+          "status": "cancelled"
+        },
+        "needs_manual_review_after_order_check": true
+      }
+    },
+    {
+      "file": "receipt_A-1048.png",
+      "label": {
+        "file": "receipt_A-1048.png",
+        "receipt_number": "A-1048",
+        "shop": "Дом и Сад",
+        "order_id": 4141,
+        "amount": 3990,
+        "date": "05.09.2026",
+        "needs_manual_review": false,
+        "defect": null
+      },
+      "prediction": {
+        "file": "receipt_A-1048.png",
+        "attachment_type": "receipt",
+        "receipt_number": "A-1048",
+        "shop": "Дом и Сад",
+        "order_id": 4141,
+        "amount": 3990,
+        "date": "05.09.2026",
+        "cancel_confirmed": null,
+        "defect": null,
+        "is_readable": true,
+        "needs_manual_review": false,
+        "review_reasons": [],
+        "summary": "Чек A-1048 из магазина «Дом и Сад» по заказу №4141 на сумму 3990 руб. от 05.09.2026 (defect=None).",
+        "order_verification": null,
+        "tokens": 565,
+        "elapsed_sec": 23.39
+      },
+      "comparison": {
+        "exact_match": true,
+        "field_matches": {
+          "receipt_number": true,
+          "shop": true,
+          "order_id": true,
+          "amount": true,
+          "date": true,
+          "defect": true,
+          "needs_manual_review": true
+        },
+        "mismatches": {}
+      },
+      "order_card_verification": {
+        "checked": true,
+        "order_found": true,
+        "order_match": false,
+        "discrepancies": [
+          "Несовпадение магазина: на вложении «Дом и Сад», в карточке заказа «ТехноДвор».",
+          "Несовпадение суммы: на вложении 3990 руб., в карточке заказа 11990 руб."
+        ],
+        "order_card": {
+          "order_id": 4141,
+          "shop": "ТехноДвор",
+          "amount": 11990,
+          "purchase_date": "2026-09-04",
+          "status": "cancelled"
+        },
+        "needs_manual_review_after_order_check": true
+      }
+    },
+    {
+      "file": "receipt_A-1049.png",
+      "label": {
+        "file": "receipt_A-1049.png",
+        "receipt_number": "A-1049",
+        "shop": "Спортлайн",
+        "order_id": 4146,
+        "amount": 7990,
+        "date": "08.09.2026",
+        "needs_manual_review": false,
+        "defect": null
+      },
+      "prediction": {
+        "file": "receipt_A-1049.png",
+        "attachment_type": "receipt",
+        "receipt_number": "A-1049",
+        "shop": "Спортлайн",
+        "order_id": 4146,
+        "amount": 7990,
+        "date": "08.09.2026",
+        "cancel_confirmed": null,
+        "defect": null,
+        "is_readable": true,
+        "needs_manual_review": false,
+        "review_reasons": [],
+        "summary": "Чек A-1049 из магазина «Спортлайн» по заказу №4146 на сумму 7990 руб. от 08.09.2026 (defect=None).",
+        "order_verification": null,
+        "tokens": 563,
+        "elapsed_sec": 23.13
+      },
+      "comparison": {
+        "exact_match": true,
+        "field_matches": {
+          "receipt_number": true,
+          "shop": true,
+          "order_id": true,
+          "amount": true,
+          "date": true,
+          "defect": true,
+          "needs_manual_review": true
+        },
+        "mismatches": {}
+      },
+      "order_card_verification": {
+        "checked": true,
+        "order_found": true,
+        "order_match": false,
+        "discrepancies": [
+          "Несовпадение магазина: на вложении «Спортлайн», в карточке заказа «Дом и Сад».",
+          "Несовпадение суммы: на вложении 7990 руб., в карточке заказа 2490 руб."
+        ],
+        "order_card": {
+          "order_id": 4146,
+          "shop": "Дом и Сад",
+          "amount": 2490,
+          "purchase_date": "2026-08-15",
+          "status": "cancelled"
+        },
+        "needs_manual_review_after_order_check": true
+      }
+    },
+    {
+      "file": "receipt_A-1050.png",
+      "label": {
+        "file": "receipt_A-1050.png",
+        "receipt_number": "A-1050",
+        "shop": "КнигаМаркет",
+        "order_id": 4151,
+        "amount": null,
+        "date": "10.09.2026",
+        "needs_manual_review": true,
+        "defect": "cropped"
+      },
+      "prediction": {
+        "file": "receipt_A-1050.png",
+        "attachment_type": "receipt",
+        "receipt_number": "A-1050",
+        "shop": "КнигаМаркет",
+        "order_id": 4151,
+        "amount": null,
+        "date": "10.09.2026",
+        "cancel_confirmed": null,
+        "defect": "cropped",
+        "is_readable": false,
+        "needs_manual_review": true,
+        "review_reasons": [
+          "Изображение чека обрезано (defect=cropped).",
+          "Отсутствуют обязательные поля чека: amount."
+        ],
+        "summary": "Чек A-1050 из магазина «КнигаМаркет» по заказу №4151 на сумму не указана руб. от 10.09.2026 (defect=cropped).",
+        "order_verification": null,
+        "tokens": 489,
+        "elapsed_sec": 22.64
+      },
+      "comparison": {
+        "exact_match": true,
+        "field_matches": {
+          "receipt_number": true,
+          "shop": true,
+          "order_id": true,
+          "amount": true,
+          "date": true,
+          "defect": true,
+          "needs_manual_review": true
+        },
+        "mismatches": {}
+      },
+      "order_card_verification": {
+        "checked": true,
+        "order_found": true,
+        "order_match": false,
+        "discrepancies": [
+          "Несовпадение магазина: на вложении «КнигаМаркет», в карточке заказа «ТехноДвор».",
+          "На вложении отсутствует сумма для сверки с карточкой заказа."
+        ],
+        "order_card": {
+          "order_id": 4151,
+          "shop": "ТехноДвор",
+          "amount": 3990,
+          "purchase_date": "2026-08-02",
+          "status": "cancelled"
+        },
+        "needs_manual_review_after_order_check": true
+      }
+    },
+    {
+      "file": "receipt_A-1051.png",
+      "label": {
+        "file": "receipt_A-1051.png",
+        "receipt_number": "A-1051",
+        "shop": "Мода-Плюс",
+        "order_id": 4156,
+        "amount": null,
+        "date": "11.09.2026",
+        "needs_manual_review": true,
+        "defect": "no_amount"
+      },
+      "prediction": {
+        "file": "receipt_A-1051.png",
+        "attachment_type": "receipt",
+        "receipt_number": "A-1051",
+        "shop": "Мода-Плюс",
+        "order_id": 4156,
+        "amount": null,
+        "date": "11.09.2026",
+        "cancel_confirmed": null,
+        "defect": "no_amount",
+        "is_readable": false,
+        "needs_manual_review": true,
+        "review_reasons": [
+          "На чеке отсутствует строка с суммой (defect=no_amount).",
+          "Отсутствуют обязательные поля чека: amount."
+        ],
+        "summary": "Чек A-1051 из магазина «Мода-Плюс» по заказу №4156 на сумму не указана руб. от 11.09.2026 (defect=no_amount).",
+        "order_verification": null,
+        "tokens": 564,
+        "elapsed_sec": 23.98
+      },
+      "comparison": {
+        "exact_match": true,
+        "field_matches": {
+          "receipt_number": true,
+          "shop": true,
+          "order_id": true,
+          "amount": true,
+          "date": true,
+          "defect": true,
+          "needs_manual_review": true
+        },
+        "mismatches": {}
+      },
+      "order_card_verification": {
+        "checked": true,
+        "order_found": true,
+        "order_match": false,
+        "discrepancies": [
+          "Несовпадение магазина: на вложении «Мода-Плюс», в карточке заказа «КнигаМаркет».",
+          "На вложении отсутствует сумма для сверки с карточкой заказа."
+        ],
+        "order_card": {
+          "order_id": 4156,
+          "shop": "КнигаМаркет",
+          "amount": 5490,
+          "purchase_date": "2026-09-07",
+          "status": "cancelled"
+        },
+        "needs_manual_review_after_order_check": true
+      }
+    },
+    {
+      "file": "receipt_A-1052.png",
+      "label": {
+        "file": "receipt_A-1052.png",
+        "receipt_number": "A-1052",
+        "shop": "ТехноДвор",
+        "order_id": 4159,
+        "amount": 11990,
+        "date": "12.09.2026",
+        "needs_manual_review": true,
+        "defect": "blurred"
+      },
+      "prediction": {
+        "file": "receipt_A-1052.png",
+        "attachment_type": "receipt",
+        "receipt_number": "A-1052",
+        "shop": "ТехноДвор",
+        "order_id": 4159,
+        "amount": 11990,
+        "date": "12.09.2026",
+        "cancel_confirmed": null,
+        "defect": "blurred",
+        "is_readable": false,
+        "needs_manual_review": true,
+        "review_reasons": [
+          "Изображение размыто / низкого качества (defect=blurred)."
+        ],
+        "summary": "Чек A-1052 из магазина «ТехноДвор» по заказу №4159 на сумму 11990 руб. от 12.09.2026 (defect=blurred).",
+        "order_verification": null,
+        "tokens": 565,
+        "elapsed_sec": 20.23
+      },
+      "comparison": {
+        "exact_match": true,
+        "field_matches": {
+          "receipt_number": true,
+          "shop": true,
+          "order_id": true,
+          "amount": true,
+          "date": true,
+          "defect": true,
+          "needs_manual_review": true
+        },
+        "mismatches": {}
+      },
+      "order_card_verification": {
+        "checked": true,
+        "order_found": true,
+        "order_match": false,
+        "discrepancies": [
+          "Несовпадение магазина: на вложении «ТехноДвор», в карточке заказа «Дом и Сад»."
+        ],
+        "order_card": {
+          "order_id": 4159,
+          "shop": "Дом и Сад",
+          "amount": 11990,
+          "purchase_date": "2026-09-03",
+          "status": "paid"
+        },
+        "needs_manual_review_after_order_check": true
+      }
+    }
+  ]
+}
