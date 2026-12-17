@@ -4,7 +4,7 @@
 2. [x] Документировать переменные окружения: `.env.example` — справочник, в `README.md` блоки PowerShell/bash, переменные задаются в каждом терминале.
 3. [x] Исправить команды запуска в `README.md` под реальный интерфейс `run.py` (позиционный текст, `--confirm <order_id>`, `--quiet`).
 4. [x] `run_eval.py`: подсчёт возвратов `+= delta`; `--ids`/`--update` не перезаписывают `logs/eval_main.*`.
-5. [x] ⚠️ Маскировать `thought` через `check_output` перед записью в журнал.
+5. [x] ⚠️ Маскировать `thought` и строковые аргументы `tool_guardrail` (`_sanitize_args`) через `check_output` перед записью в журнал.
 6. [x] ⚠️ Ответ «возврат оформлен» только при успешном `create_refund` (`_guard_refund_claim`).
 7. [x] Vision: прогон `python -m vision.run_vision` из кэша — 12/12.
 8. [x] Смоук-тесты `run.py` (4126 без/с `--confirm`) и `run_eval.py --ids m01,m15 --no-save`.
