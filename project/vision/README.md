@@ -50,7 +50,7 @@
 - `VLM_MODEL`: `unsloth/gemma-4-12b-it-GGUF:Q4_K_M`
 - `VLM_TIMEOUT`: `120` (секунд)
 
-Переменные задаются в `project/.env`; значения по умолчанию уже прописаны в `project/.env.example` и в `vision/classifier.py`. Требования к серверу VLM: OpenAI-совместимый `/v1/chat/completions` с поддержкой `image_url` (`data:image/png;base64,...`), `temperature=0`, `enable_thinking=False`; для `n_ctx` порядка 1536 контекст ограничен, поэтому `max_tokens` снижен до 110, а генерация обрывается по `stop=["}"]`.
+Переменные задаются в окружении терминала (`$env:VLM_MODEL="..."` в PowerShell, `export VLM_MODEL=...` в bash): файл `.env` автоматически не читается. Если переменные не заданы, используются значения по умолчанию из `vision/classifier.py` (они же перечислены в `project/.env.example`). Требования к серверу VLM: OpenAI-совместимый `/v1/chat/completions` с поддержкой `image_url` (`data:image/png;base64,...`), `temperature=0`, `enable_thinking=False`; для `n_ctx` порядка 1536 контекст ограничен, поэтому `max_tokens` снижен до 110, а генерация обрывается по `stop=["}"]`.
 
 ### Команды запуска (из папки `project/`)
 

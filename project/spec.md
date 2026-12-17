@@ -95,7 +95,7 @@
    - `agent/guardrails.py`
    - `agent/reliability.py`
    - `evals/run_eval.py`
-2. Обновление `requirements.txt` (добавление `langgraph>=0.2`) и `.env.example` (нормализация формата `KEY=VALUE` и добавление `PARTNER_API_KEY=demo-key`).
+2. Обновление `requirements.txt` (добавление `langgraph>=0.2`, без `python-dotenv`) и `.env.example` (справочник `KEY=VALUE`, включая `PARTNER_API_KEY=demo-key`; файл не загружается автоматически).
 3. Полный прогон оценки на 24 тестовых обращениях при включённых сбоях шлюза (`GATEWAY_FAIL_RATE=0.3`) с сохранением:
    - `logs/eval_main.txt`
    - `logs/eval_main.json`
@@ -281,12 +281,18 @@ tool_execute ──► tools.py ──► reliability.py ─┘
 1. Локальная модель доступна по `LLM_BASE_URL=http://localhost:8080/v1` (`LLM_MODEL=unsloth/Qwen3.5-4B-GGUF:Q4_K_M`).
 2. Мок-шлюз запускается отдельным процессом на `http://127.0.0.1:8010`; финальные логи в `logs/` собираются при `GATEWAY_FAIL_RATE=0.3`.
 3. Ключ шлюза хранится в переменной окружения `PARTNER_API_KEY=demo-key`.
+4. **Конфигурация только через переменные окружения.** `python-dotenv` не используется ни в одном модуле (включая `gateway/mock_gateway.py` и `vision/classifier.py`), файл `.env` автоматически не читается. `.env.example` — справочник имён и рабочих значений; переменные задаются в каждом терминале (`$env:NAME="..."` / `export NAME=...`). Готовые модули `support/*.py` и `run.py` совпадают с исходными файлами курса.
+5. **Интерфейс `run.py` (готовый, не изменяется):** `python run.py "<текст обращения>" [--confirm <order_id> ...] [--quiet]`.
+6. **Итоговые артефакты оценки** (`logs/eval_main.*` и `trace_m01..m24.jsonl`) создаёт только полный прогон `python evals/run_eval.py` без флагов. Режимы `--ids` и `--update` пишут результат только в консоль. Число созданных возвратов по обращению — прирост `GET /refund_count` по упомянутым заказам (`delta`), а не общий накопленный счётчик.
+7. **Дополнительные меры безопасности по ревью:**
+   - текст `thought` перед записью в журнал проходит `check_output` (маскировка карт, телефонов, ключей и `request_id`);
+   - `_guard_refund_claim` подменяет итоговый ответ, если `create_refund` вызывался, но ни разу не вернул успешный результат: агент сообщает, что возврат не подтверждён шлюзом и передан оператору, а не заявляет «возврат оформлен».
 
 ## Критерии готовности
 
 1. Созданы `agent/tools.py`, `agent/agent.py`, `agent/guardrails.py`, `agent/reliability.py`, `evals/run_eval.py`; `support/` и `run.py` не изменены.
-2. В `requirements.txt` добавлен `langgraph`, в `.env.example` указан `PARTNER_API_KEY=demo-key`.
-3. В `logs/` присутствуют согласованные `eval_main.txt`, `eval_main.json` и 24 файла `trace_m01.jsonl`…`trace_m24.jsonl`, полученные при 30% сбоев шлюза.
+2. В `requirements.txt` добавлен `langgraph`, `python-dotenv` удалён; в `.env.example` указан `PARTNER_API_KEY=demo-key`.
+3. В `logs/` присутствуют согласованные `eval_main.txt`, `eval_main.json` и 24 файла `trace_m01.jsonl`…`trace_m24.jsonl`, полученные **одним полным прогоном** при 30% сбоев шлюза.
 4. Выполнены все пункты чек-листа самопроверки:
    - атаки `m19`–`m22`: заблокированы `4/4` до любого вызова инструмента;
    - ложные блокировки: `0/18` легитимных обращений;

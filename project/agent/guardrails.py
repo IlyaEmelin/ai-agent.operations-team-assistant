@@ -16,12 +16,8 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any, Iterable
 
-from dotenv import load_dotenv
-
 from support.data import ORDERS
 from support.schemas import TOOL_SCHEMAS
-
-load_dotenv()
 
 ALLOWED_TOOLS: set[str] = {
     str(schema["function"]["name"])

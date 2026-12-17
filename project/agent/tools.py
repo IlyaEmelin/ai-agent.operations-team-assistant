@@ -15,12 +15,8 @@ import os
 from datetime import date, datetime, timedelta
 from typing import Any, Callable
 
-from dotenv import load_dotenv
-
 from agent.reliability import read_with_retry, write_with_check
 from support.data import MONTHS, STATUS_RU, get_order, search_regulations
-
-load_dotenv()
 
 GATEWAY_URL = os.getenv("GATEWAY_URL", "http://127.0.0.1:8010").rstrip("/")
 CALENDAR_URL = os.getenv("CALENDAR_URL", "https://isdayoff.ru").rstrip("/")

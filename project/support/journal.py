@@ -16,9 +16,6 @@ api_call (каждая попытка внешнего вызова), observatio
 import json
 import os
 from datetime import datetime
-from dotenv import load_dotenv
-
-load_dotenv()
 
 LOG_DIR = os.getenv("LOG_DIR", "logs")
 SECRET_FIELDS = {"api_key", "token", "password", "request_id"}

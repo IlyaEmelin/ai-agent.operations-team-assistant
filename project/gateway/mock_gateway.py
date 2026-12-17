@@ -20,9 +20,6 @@ import random
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
-from dotenv import load_dotenv
-
-load_dotenv()
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ORDERS_PATH = os.path.join(HERE, "..", "data", "orders.json")

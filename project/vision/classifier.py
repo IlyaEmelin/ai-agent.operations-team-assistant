@@ -17,11 +17,9 @@ import zlib
 from pathlib import Path
 from typing import Any
 
-from dotenv import load_dotenv
 from openai import OpenAI
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
-load_dotenv(ROOT_DIR / ".env")
 
 DEFAULT_VLM_MODEL = os.getenv("VLM_MODEL", "unsloth/gemma-4-12b-it-GGUF:Q4_K_M")
 DEFAULT_VLM_BASE_URL = os.getenv(

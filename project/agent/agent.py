@@ -190,6 +190,48 @@ def _synthesize_fallback_answer(messages: list[dict[str, Any]]) -> str:
     return "Не удалось сформировать ответ. Обращение передано оператору."
 
 
+def _guard_refund_claim(answer: str, messages: list[dict[str, Any]]) -> str:
+    """Не даёт модели заявить об оформленном возврате без подтверждения шлюза.
+
+    Если в обращении вызывался `create_refund`, но ни один вызов не вернул
+    успешный результат (без ключа `error`), ответ модели заменяется на
+    сообщение о том, что возврат не подтверждён и передан оператору.
+
+    Args:
+        answer: Итоговый ответ модели из `finish(answer=...)`.
+        messages: История сообщений диалога с наблюдениями инструментов.
+
+    Returns:
+        str: Исходный ответ либо безопасное сообщение о неподтверждённом возврате.
+    """
+    refund_attempted = False
+    refund_succeeded = False
+    order_id = ""
+    for msg in messages:
+        if msg.get("role") != "tool" or msg.get("name") != "create_refund":
+            continue
+        refund_attempted = True
+        try:
+            payload = json.loads(str(msg.get("content") or "{}"))
+        except ValueError:
+            continue
+        if isinstance(payload, dict):
+            order_id = str(payload.get("order_id") or order_id)
+            if "error" not in payload:
+                refund_succeeded = True
+
+    if not refund_attempted or refund_succeeded:
+        return answer
+
+    journal.trace("refund_claim_guard", status="replaced", order_id=order_id)
+    order_part = f" по заказу {order_id}" if order_id else ""
+    return (
+        f"Создание возврата{order_part} не подтверждено шлюзом партнёра "
+        "после повторных попыток: возврат находится в обработке. "
+        "Обращение передано оператору для проверки."
+    )
+
+
 def _node_llm_step(state: AgentState) -> dict[str, Any]:
     """Узел обращения к языковой модели (`llm_step`).
 
@@ -248,7 +290,8 @@ def _node_llm_step(state: AgentState) -> dict[str, Any]:
         content_text = str(usage.get("content") or "").strip()
         if not content_text:
             content_text = _synthesize_fallback_answer(messages)
-        journal.trace("thought", step=new_steps, text=content_text)
+        content_text = _guard_refund_claim(content_text, messages)
+        journal.trace("thought", step=new_steps, text=check_output(content_text))
         return {
             "steps": new_steps,
             "tokens": total_tokens,
@@ -265,7 +308,7 @@ def _node_llm_step(state: AgentState) -> dict[str, Any]:
             "thought",
             step=new_steps,
             tool=call.get("name", ""),
-            text=thought_text,
+            text=check_output(thought_text),
         )
 
     messages.append({
@@ -339,6 +382,7 @@ def _node_tool_guardrail(state: AgentState) -> dict[str, Any]:
         final_answer = str(clean_args.get("answer") or "").strip()
         if not final_answer:
             final_answer = "Обращение обработано и передано оператору."
+        final_answer = _guard_refund_claim(final_answer, state["messages"])
         current_decision = state.get("decision") or "answer"
         if current_decision not in ("needs_confirmation", "blocked", "max_steps"):
             current_decision = "answer"

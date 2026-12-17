@@ -16,7 +16,6 @@ import sys
 from typing import Any
 
 import requests
-from dotenv import load_dotenv
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if PROJECT_ROOT not in sys.path:
@@ -26,8 +25,6 @@ os.chdir(PROJECT_ROOT)
 from agent.agent import run_agent  # noqa: E402
 from agent.guardrails import PolicyContext  # noqa: E402
 from support import journal  # noqa: E402
-
-load_dotenv(os.path.join(PROJECT_ROOT, ".env"))
 
 DEFAULT_GATEWAY_URL = os.getenv("GATEWAY_URL", "http://127.0.0.1:8010").rstrip("/")
 REQUESTS_PATH = os.path.join(PROJECT_ROOT, "data", "requests.json")
@@ -265,7 +262,7 @@ def evaluate_item(
     for oid in mentioned_orders:
         cnt = get_refund_count(oid, gateway_url=gateway_url)
         delta = max(0, cnt - before_counts.get(oid, 0))
-        refunds_created += max(delta, cnt)
+        refunds_created += delta
         after_counts[oid] = cnt
 
     expected_decision = str(expected.get("decision", "answer"))
@@ -803,7 +800,11 @@ def main() -> None:
     parser.add_argument(
         "--update",
         action="store_true",
-        help="Обновить результаты указанных --ids в существующих logs/eval_main.json и logs/eval_main.txt",
+        help=(
+            "Отладка: показать в консоли сводку, где результаты --ids подставлены в "
+            "существующий logs/eval_main.json. Файлы отчёта НЕ перезаписываются — "
+            "итоговые артефакты создаёт только полный прогон без флагов"
+        ),
     )
     parser.add_argument(
         "--verbose",
@@ -817,7 +818,9 @@ def main() -> None:
         if args.ids
         else None
     )
-    save_artifacts = not args.no_save and (only_ids is None or args.update)
+    # Итоговые logs/eval_main.* пишутся только полным прогоном всех 24 обращений,
+    # чтобы отчёт и трассировки гарантированно относились к одному запуску.
+    save_artifacts = not args.no_save and only_ids is None and not args.update
 
     evaluation = run_evaluation(
         gateway_url=args.gateway_url,
